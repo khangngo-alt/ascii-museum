@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14100a">
+  <title>Mona Lisa · Leonardo da Vinci</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #14100a; color: #efe4cc; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 16px 0;
+      box-sizing: border-box;
+      background: radial-gradient(80% 60% at 50% 40%, #241b10 0%, #14100a 70%);
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+    header { text-align: center; }
+    h1 { margin: 0; font-weight: 500; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1; }
+    header p { margin: 6px 0 0; font-style: italic; color: #bba98a; font-size: 1.05rem; }
+    canvas {
+      display: block;
+      width: min(100vw, calc((100svh - 190px) * 0.6875));
+      height: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+      touch-action: pan-y;
+    }
+    .hint {
+      margin: 0; padding: 0 16px; text-align: center;
+      font-style: italic; color: #a8977a; font-size: 1rem;
+    }
+    #replay {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 12px;
+      border: 0; border-radius: 6px; background: transparent; color: #cdbb98;
+      font: 500 .75rem/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    }
+    #replay:hover { background: #2a2014; color: #fff; }
+    #replay:focus-visible { outline: 1px solid #e0b860; outline-offset: 2px; }
+
+    /* ?frame mode: just the canvas, for the live thumbnail on the gallery wall */
+    body.frame { display: block; padding: 0; min-height: 0; background: #14100a; }
+    body.frame header, body.frame .hint, body.frame #replay { display: none; }
+    body.frame canvas { width: 100vw; box-shadow: none; }
+  </style>
+</head>
+<body>
+  <script>if (new URLSearchParams(location.search).has('frame')) document.body.classList.add('frame');</script>
+  <header>
+    <h1>Mona Lisa</h1>
+    <p>Leonardo da Vinci</p>
+  </header>
+  <canvas id="art" width="660" height="960" role="img"
+    aria-label="The Mona Lisa by Leonardo da Vinci, drawn in animated text characters."></canvas>
+  <p class="hint">Move around &mdash; her eyes follow you. Look straight at her smile and it fades.</p>
+  <button id="replay" type="button">&#8635; Replay</button>
+  <script src="mona-lisa.js"></script>
+</body>
+</html>

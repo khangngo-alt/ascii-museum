@@ -52,7 +52,24 @@ window.EXHIBITS = [
     preview: { width: 960, height: 768 },
     credit: { text: 'ASCII animation: original for The ASCII Museum' },
   },
+  {
+    id: 'mona-lisa',
+    title: 'Mona Lisa',
+    original: 'La Gioconda',
+    artist: 'Leonardo da Vinci',
+    year: 'c. 1503\u20131519',
+    medium: 'Oil on poplar panel',
+    home: 'Mus\u00e9e du Louvre, Paris',
+    blurb:
+      'Leonardo blurred every edge with sfumato \u2014 smoky, gradual shading \u2014 so her smile seems to ' +
+      'shift depending on where you look. This version leans on that: move around and her eyes follow ' +
+      'you; look straight at her mouth and the smile fades, then returns when you look away.',
+    src: 'exhibits/mona-lisa/',
+    previewSrc: 'exhibits/mona-lisa/?frame',
+    preview: { width: 660, height: 960 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.
-window.EMPTY_FRAMES = 2;
+window.EMPTY_FRAMES = 1;

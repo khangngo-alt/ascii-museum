@@ -110,8 +110,17 @@
     iframe.setAttribute('scrolling', 'no');
     iframe.setAttribute('tabindex', '-1');
     iframe.setAttribute('aria-hidden', 'true');
-    iframe.loading = 'lazy';
-    iframe.addEventListener('load', () => card.canvas.classList.add('live'));
+    iframe.addEventListener('load', () => {
+      clearTimeout(card.slowTimer);
+      card.canvas.classList.add('live');
+    });
+    // If the preview is slow or blocked, say so instead of showing an empty frame.
+    card.slowTimer = setTimeout(() => {
+      const still = card.canvas.querySelector('.still');
+      if (!card.canvas.classList.contains('live') && still) {
+        still.textContent = stillLife(60, 44, 7, 'TAP TO VIEW');
+      }
+    }, 10000);
     card.canvas.appendChild(iframe);
     fitPreview(card);
   }
@@ -119,6 +128,7 @@
   function unmountPreview(card) {
     const iframe = card.canvas.querySelector('iframe');
     if (iframe) iframe.remove();
+    clearTimeout(card.slowTimer);
     card.canvas.classList.remove('live');
   }
 

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070c1d">
+  <title>The Starry Night · Vincent van Gogh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #070c1d; color: #e6ecf5; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      grid-template-rows: auto auto auto;
+      align-content: center;
+      justify-items: center;
+      gap: 14px;
+      padding: 16px 0;
+      box-sizing: border-box;
+      background: radial-gradient(90% 60% at 50% 40%, #101b3d 0%, #070c1d 70%);
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+    header { text-align: center; }
+    h1 { margin: 0; font-weight: 500; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1; }
+    header p { margin: 6px 0 0; font-style: italic; color: #a9b6cf; font-size: 1.05rem; }
+    canvas {
+      display: block;
+      width: min(100vw, calc((100svh - 150px) * 1.25));
+      height: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+    }
+    #replay {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 12px;
+      border: 0; border-radius: 6px; background: transparent; color: #b9c6dd;
+      font: 500 .75rem/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    }
+    #replay:hover { background: #16213f; color: #fff; }
+    #replay:focus-visible { outline: 1px solid #ffd54a; outline-offset: 2px; }
+
+    /* ?frame mode: just the canvas, used for the live thumbnail on the gallery wall */
+    body.frame { display: block; padding: 0; min-height: 0; background: #070c1d; }
+    body.frame header, body.frame #replay { display: none; }
+    body.frame canvas { width: 100vw; box-shadow: none; }
+  </style>
+</head>
+<body>
+  <script>if (new URLSearchParams(location.search).has('frame')) document.body.classList.add('frame');</script>
+  <header>
+    <h1>The Starry Night</h1>
+    <p>Vincent van Gogh</p>
+  </header>
+  <canvas id="art" width="960" height="768" role="img"
+    aria-label="The Starry Night by Vincent van Gogh, drawn in animated text characters."></canvas>
+  <button id="replay" type="button">&#8635; Replay</button>
+  <script src="starry-night.js"></script>
+</body>
+</html>

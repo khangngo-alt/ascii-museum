@@ -104,7 +104,7 @@
     if (card.canvas.querySelector('iframe')) return;
     const { page } = cropOf(card.ex);
     const iframe = document.createElement('iframe');
-    iframe.src = card.ex.src;
+    iframe.src = card.ex.previewSrc || card.ex.src;
     iframe.width = page.width;
     iframe.height = page.height;
     iframe.setAttribute('scrolling', 'no');

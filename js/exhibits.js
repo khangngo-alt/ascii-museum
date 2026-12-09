@@ -7,6 +7,8 @@
  *   src       the page that draws the ASCII artwork. Either:
  *               - a local folder in this repo, e.g. "exhibits/starry-night/"
  *               - an external hosted page, e.g. "https://someone.github.io/art/"
+ *   previewSrc (optional) a different page for the wall thumbnail, e.g. a
+ *             canvas-only view of the artwork. Defaults to src.
  *   preview   how the live thumbnail on the wall is cropped from that page.
  *               width/height = the size the page is rendered at,
  *               crop = the rectangle of that page shown inside the frame.
@@ -33,7 +35,24 @@ window.EXHIBITS = [
       url: 'https://github.com/akshay-abraham/liebespaar',
     },
   },
+  {
+    id: 'the-starry-night',
+    title: 'The Starry Night',
+    original: 'De sterrennacht',
+    artist: 'Vincent van Gogh',
+    year: '1889',
+    medium: 'Oil on canvas',
+    home: 'Museum of Modern Art, New York',
+    blurb:
+      'Painted in June 1889 from his window at the asylum in Saint-R\u00e9my-de-Provence, just before ' +
+      'sunrise. The village was added from imagination. Here the wind is a field of brush-stroke ' +
+      'characters (- \\ | /) that bend around the great double swirl, and every star breathes in rings.',
+    src: 'exhibits/starry-night/',
+    previewSrc: 'exhibits/starry-night/?frame',
+    preview: { width: 960, height: 768 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.
-window.EMPTY_FRAMES = 3;
+window.EMPTY_FRAMES = 2;

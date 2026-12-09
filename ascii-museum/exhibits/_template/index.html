@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exhibit template · The ASCII Museum</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #120c04; }
+    body { display: grid; place-items: center; }
+    canvas { display: block; width: min(100vw, 100vh); height: auto; }
+  </style>
+</head>
+<body>
+  <!--
+    Starter for a new exhibit. Copy this folder to exhibits/<your-painting>/,
+    then replace drawScene() with your own drawing.
+
+    How it works:
+      - The canvas is a grid of COLS x ROWS character cells.
+      - Each frame, you call put(x, y, char, color) for the cells you want lit.
+      - u, v are coordinates from 0 to 1, so shapes don't depend on grid size.
+      - t is seconds since the page loaded, for animation.
+
+    Tip: keep the canvas 800 x 800 and set "preview" in js/exhibits.js to
+    { width: 800, height: 800 } so the wall thumbnail lines up.
+  -->
+  <canvas width="800" height="800" role="img" aria-label="ASCII artwork"></canvas>
+  <script>
+    const canvas = document.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const COLS = 100, ROWS = 66;
+    const cw = canvas.width / COLS, ch = canvas.height / ROWS;
+    ctx.font = `bold ${Math.floor(ch * 1.05)}px ui-monospace, Menlo, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Characters from dark to bright. Brightness 0..1 picks one.
+    const RAMP = ' .:-=+*#%@';
+    const shade = (b) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.floor(b * RAMP.length)))];
+
+    function put(x, y, char, color) {
+      ctx.fillStyle = color;
+      ctx.fillText(char, (x + .5) * cw, (y + .5) * ch);
+    }
+
+    // Example scene: a sun setting over rippling water. Replace this.
+    function drawScene(t) {
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const u = x / COLS, v = y / ROWS;
+          const horizon = .58;
+          if (v < horizon) {
+            const d = Math.hypot(u - .5, (v - .42) * 1.4);
+            const sun = d < .14 ? 1 : 0;
+            const sky = .25 + .5 * v / horizon;
+            const b = sun || sky * (.8 + .2 * Math.sin(u * 30 + t));
+            put(x, y, sun ? '@' : shade(b * .6), sun ? '#ffd56b' : `hsl(${20 + 20 * v}, 80%, ${30 + 30 * v}%)`);
+          } else {
+            const wave = Math.sin(u * 40 + t * 2 + v * 60) * .5 + .5;
+            const glow = Math.max(0, 1 - Math.abs(u - .5) * 5) * wave;
+            put(x, y, glow > .45 ? '~' : wave > .7 ? '-' : '.', glow > .45 ? '#ffb347' : '#2e4a7a');
+          }
+        }
+      }
+    }
+
+    function frame(now) {
+      ctx.fillStyle = '#120c04';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      drawScene(now / 1000);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

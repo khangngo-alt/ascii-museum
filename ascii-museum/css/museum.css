@@ -1,0 +1,362 @@
+:root {
+  --wall: #1d1712;
+  --wall-deep: #120d0a;
+  --ink: #efe3cf;
+  --ink-soft: #b9a68c;
+  --ink-faint: #7d6b57;
+  --gold: #d9a441;
+  --gold-hi: #f6d47c;
+  --gold-lo: #7a5418;
+  --brass: #c49a52;
+  --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --art-h: min(50svh, 74vw, 560px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--wall-deep);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 50% 0%, #2a2018 0%, transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 7px),
+    var(--wall);
+  overflow-x: hidden;
+}
+
+button { font: inherit; color: inherit; }
+
+/* ---------- Masthead ---------- */
+.masthead {
+  text-align: center;
+  padding: clamp(20px, 4svh, 56px) 16px 4px;
+}
+.eyebrow, .hall-label, .counter, .colophon, .placard dl {
+  font-family: var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.eyebrow { margin: 0 0 10px; font-size: .7rem; color: var(--ink-faint); }
+.masthead h1 {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(2.3rem, 7vw, 4.2rem);
+  line-height: .95;
+  letter-spacing: -.01em;
+}
+.subtitle {
+  margin: 10px 0 0;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  color: var(--ink-soft);
+}
+
+/* ---------- Hall ---------- */
+.hall {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 12px;
+}
+.hall-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  font-size: .68rem;
+  color: var(--ink-faint);
+}
+.hall-label .hint { text-align: right; }
+
+.wall {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(48px, 12vw, 160px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  padding: clamp(28px, 5svh, 72px) calc(50vw - var(--art-h) * .5) 20px;
+  scrollbar-width: none;
+  outline: none;
+}
+.wall::-webkit-scrollbar { display: none; }
+
+/* ---------- One exhibit on the wall ---------- */
+.exhibit {
+  position: relative;
+  flex: none;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* spotlight cone above each frame */
+.exhibit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * clamp(28px, 5svh, 72px));
+  width: 160%;
+  height: calc(100% + 40px);
+  transform: translateX(-50%);
+  background: radial-gradient(50% 55% at 50% 0%, rgba(255, 222, 160, .16), transparent 70%);
+  pointer-events: none;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: none;
+  /* outer gilded moulding */
+  padding: clamp(10px, 1.6vw, 18px);
+  background:
+    linear-gradient(135deg, var(--gold-hi), var(--gold) 30%, var(--gold-lo) 52%, var(--gold) 72%, var(--gold-hi));
+  box-shadow:
+    0 0 0 1px #3b2809,
+    0 30px 50px -12px rgba(0,0,0,.75),
+    0 8px 18px rgba(0,0,0,.5);
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s;
+}
+.frame::after { /* inner bevel + dark liner */
+  content: "";
+  position: absolute;
+  inset: clamp(10px, 1.6vw, 18px);
+  box-shadow:
+    0 0 0 3px #2a1b06,
+    0 0 0 5px rgba(246, 212, 124, .55),
+    inset 0 0 22px rgba(0,0,0,.55);
+  pointer-events: none;
+}
+.frame:hover, .frame:focus-visible { transform: translateY(-6px); }
+.frame:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 8px; }
+
+.canvas {
+  position: relative;
+  height: var(--art-h);
+  overflow: hidden;
+  background: #120c04;
+}
+.canvas iframe {
+  position: absolute;
+  top: 0; left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.canvas .still {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font: 500 clamp(9px, 1.25vw, 12px)/1.15 var(--mono);
+  color: rgba(217, 164, 65, .32);
+  overflow: hidden;
+  white-space: pre;
+  transition: opacity .8s;
+}
+.canvas.live .still { opacity: 0; }
+
+.enter-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translate(-50%, 6px);
+  padding: 6px 12px;
+  font: 500 .66rem/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(18, 12, 6, .78);
+  border: 1px solid rgba(246, 212, 124, .35);
+  opacity: 0;
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+.frame:hover .enter-tag, .frame:focus-visible .enter-tag { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .enter-tag { opacity: .9; transform: translate(-50%, 0); } }
+
+/* brass placard under the painting */
+.label {
+  margin-top: 26px;
+  padding: 10px 18px 11px;
+  min-width: 190px;
+  text-align: center;
+  background: linear-gradient(180deg, #d8b46c, var(--brass) 50%, #9c7536);
+  color: #2b1d0b;
+  box-shadow: 0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.label h2 { margin: 0; font-size: 1.15rem; font-weight: 600; line-height: 1.1; }
+.label p { margin: 3px 0 0; font-size: .92rem; font-style: italic; }
+
+/* empty frames */
+.exhibit.empty .frame { cursor: default; filter: saturate(.35) brightness(.7); }
+.exhibit.empty .frame:hover { transform: none; }
+.exhibit.empty .label { background: #3a2e22; color: var(--ink-soft); box-shadow: none; }
+
+/* ---------- Controls + floor ---------- */
+.hall-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 6px 16px 18px;
+  position: relative;
+  z-index: 1;
+}
+.nav-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(239, 227, 207, .22);
+  background: rgba(0,0,0,.25);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, opacity .2s;
+}
+.nav-btn:hover { background: rgba(246, 212, 124, .12); border-color: var(--gold); }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+.nav-btn:focus-visible, .back-btn:focus-visible, .info-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.counter { font-size: .75rem; color: var(--ink-soft); min-width: 54px; text-align: center; }
+
+.floor {
+  height: 54px;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.6), transparent 40%),
+    repeating-linear-gradient(90deg, #3a2618 0 120px, #33211500 120px 122px, #2f1f14 122px 240px, #00000000 240px 242px),
+    #2b1c12;
+  border-top: 3px solid #0e0906;
+}
+
+.colophon {
+  padding: 14px 16px 22px;
+  text-align: center;
+  font-size: .62rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+  background: #0f0b08;
+}
+.colophon p { margin: 0; }
+
+/* ---------- Viewer ---------- */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: #0d0906;
+  animation: viewer-in .45s cubic-bezier(.2,.8,.2,1);
+}
+.viewer[hidden] { display: none; }
+@keyframes viewer-in { from { opacity: 0; transform: scale(.985); } }
+
+.viewer-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid rgba(239, 227, 207, .08);
+  background: #15100c;
+}
+.back-btn, .info-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(239, 227, 207, .18);
+  background: transparent;
+  font: 500 .72rem/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.back-btn:hover, .info-btn:hover, .info-btn[aria-expanded="true"] { border-color: var(--gold); color: var(--gold-hi); }
+.viewer-heading { text-align: center; min-width: 0; }
+.viewer-heading h2 { margin: 0; font-weight: 500; font-size: clamp(1.1rem, 3vw, 1.5rem); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewer-heading p { margin: 2px 0 0; font-style: italic; color: var(--ink-soft); font-size: .95rem; }
+
+.viewer-stage { position: relative; flex: 1; min-height: 0; }
+.viewer-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #1c1510; }
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--ink-faint);
+  font: .75rem var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  z-index: 1;
+  background: #0d0906;
+  transition: opacity .6s;
+}
+.loading.done { opacity: 0; pointer-events: none; }
+.loading-art { margin: 0; color: var(--gold); font-size: 14px; line-height: 1.1; }
+.loading p { margin: 0; }
+.loading a { color: var(--gold-hi); }
+
+.placard {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 16px;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow: auto;
+  padding: 22px 22px 18px;
+  background: rgba(245, 236, 220, .97);
+  color: #2a2017;
+  box-shadow: 0 20px 50px rgba(0,0,0,.55);
+  animation: placard-in .3s ease-out;
+}
+@keyframes placard-in { from { opacity: 0; transform: translateY(-6px); } }
+.placard h3 { margin: 0; font-size: 1.6rem; font-weight: 600; line-height: 1; }
+.placard-original { margin: 4px 0 14px; font-style: italic; color: #6b5640; }
+.placard dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+  font-size: .64rem;
+}
+.placard dt { color: #8a7258; }
+.placard dd { margin: 0; text-transform: none; letter-spacing: .02em; font-size: .72rem; }
+.placard-text { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.45; }
+.placard-credit { margin: 0; padding-top: 12px; border-top: 1px solid #d9c9ad; font-size: .92rem; }
+.placard-credit a { color: #7a4d10; }
+
+@media (max-width: 640px) {
+  .hall-label .hint { display: none; }
+  .hall-label { justify-content: center; }
+  .back-btn span { display: none; }
+  .placard { left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; max-height: 60%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall { scroll-behavior: auto; }
+  .frame, .viewer, .placard { transition: none; animation: none; }
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a0d08">
+  <title>The Scream · Edvard Munch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    html, body { margin: 0; background: #1a0d08; color: #f0e2c8; }
+    body {
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 16px 0;
+      box-sizing: border-box;
+      background: radial-gradient(80% 60% at 50% 40%, #2a170e 0%, #1a0d08 70%);
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+    header { text-align: center; }
+    h1 { margin: 0; font-weight: 500; font-size: clamp(1.7rem, 6vw, 2.4rem); line-height: 1; }
+    header p { margin: 6px 0 0; font-style: italic; color: #c2a888; font-size: 1.05rem; }
+    canvas {
+      display: block; cursor: pointer;
+      width: min(100vw, calc((100svh - 190px) * 0.8244));
+      height: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+    }
+    .hint { margin: 0; padding: 0 16px; text-align: center; font-style: italic; color: #b09878; font-size: 1rem; }
+    #replay {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 12px;
+      border: 0; border-radius: 6px; background: transparent; color: #d4bc98;
+      font: 500 .75rem/1 "JetBrains Mono", ui-monospace, monospace;
+      letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+    }
+    #replay:hover { background: #2c1a10; color: #fff; }
+    #replay:focus-visible { outline: 1px solid #e0b860; outline-offset: 2px; }
+
+    /* ?frame mode: just the canvas, for the live thumbnail on the gallery wall */
+    body.frame { display: block; padding: 0; min-height: 0; background: #1a0d08; }
+    body.frame header, body.frame .hint, body.frame #replay { display: none; }
+    body.frame canvas { width: 100vw; box-shadow: none; }
+
+    /* Opened inside the museum: the painting takes the whole screen. */
+    body.embedded { display: block; padding: 0; height: 100svh; overflow: hidden; }
+    body.embedded header { display: none; }
+    body.embedded .stage {
+      height: 100svh; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; scrollbar-width: none;
+    }
+    body.embedded .stage::-webkit-scrollbar { display: none; }
+    body.embedded #replay {
+      position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+      background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px);
+    }
+    body.embedded .hint {
+      position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      max-width: calc(100% - 150px); padding: 8px 12px; border-radius: 6px;
+      background: rgba(0, 0, 0, .55); font-size: .95rem; line-height: 1.25;
+      transition: opacity 1s; pointer-events: none;
+    }
+    body.embedded .hint.gone { opacity: 0; }
+    body.embedded canvas { width: min(100vw, 100svh * 0.8244); box-shadow: none; }
+  </style>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.has('frame')) document.body.classList.add('frame');
+    else if (window.self !== window.top) document.body.classList.add('embedded');
+  </script>
+  <header>
+    <h1>The Scream</h1>
+    <p>Edvard Munch</p>
+  </header>
+  <div class="stage">
+    <canvas id="art" width="742" height="900" role="img"
+      aria-label="The Scream by Edvard Munch, drawn in animated text characters: a figure on a bridge clutches its face and screams under a blood-red sky."></canvas>
+  </div>
+  <p class="hint">Tap the painting to make him scream.</p>
+  <button id="replay" type="button">&#8635; Replay</button>
+  <script src="the-scream.js?v=5"></script>
+  <script>
+    if (document.body.classList.contains('embedded')) {
+      setTimeout(() => document.querySelector('.hint').classList.add('gone'), 7000);
+    }
+  </script>
+</body>
+</html>

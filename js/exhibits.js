@@ -85,6 +85,23 @@ window.EXHIBITS = [
     preview: { width: 980, height: 700 },
     credit: { text: 'ASCII animation: original for The ASCII Museum' },
   },
+  {
+    id: 'the-scream',
+    title: 'The Scream',
+    original: 'Skrik',
+    artist: 'Edvard Munch',
+    year: '1893',
+    medium: 'Tempera and crayon on cardboard',
+    home: 'National Museum, Oslo',
+    blurb:
+      'Munch described walking at sunset when the sky turned blood red and he sensed \u201can infinite ' +
+      'scream passing through nature.\u201d People often read the red lines as sound waves. Here they are: ' +
+      'every scream sends rings of sound through the sky, the fjord and the bridge. Tap to make him scream.',
+    src: 'exhibits/the-scream/',
+    previewSrc: 'exhibits/the-scream/?frame',
+    preview: { width: 742, height: 900 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.

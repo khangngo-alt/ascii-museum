@@ -395,7 +395,8 @@ function brighten(hex, amount) {
   }
   return out;
 }
-const trail = ScrambleTrail.attach(canvas, {
+// If the shared trail script didn't load, paint normally without it.
+const trail = !window.ScrambleTrail ? { apply() {} } : ScrambleTrail.attach(canvas, {
   cols: COLS, rows: ROWS, radius: 3.5, heal: 1.8, swirl: true,
   chars: '#%&01*+@~', tint: brighten,
 });

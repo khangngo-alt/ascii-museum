@@ -102,6 +102,24 @@ window.EXHIBITS = [
     preview: { width: 742, height: 900 },
     credit: { text: 'ASCII animation: original for The ASCII Museum' },
   },
+  {
+    id: 'impression-sunrise',
+    title: 'Impression, Sunrise',
+    original: 'Impression, soleil levant',
+    artist: 'Claude Monet',
+    year: '1872',
+    medium: 'Oil on canvas',
+    home: 'Mus\u00e9e Marmottan Monet, Paris',
+    blurb:
+      'Monet\u2019s view of the harbor at Le Havre at dawn gave a whole movement its name: a critic mocked ' +
+      'it as a mere \u201cimpression,\u201d and the Impressionists adopted the word. Nothing is outlined \u2014 the ' +
+      'ships dissolve into fog and the sun\u2019s orange path breaks into dabs. Here the sun rises as it builds; ' +
+      'move over the water to stir it.',
+    src: 'exhibits/impression-sunrise/',
+    previewSrc: 'exhibits/impression-sunrise/?frame',
+    preview: { width: 945, height: 720 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.

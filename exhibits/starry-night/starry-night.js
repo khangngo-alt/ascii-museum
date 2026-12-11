@@ -375,8 +375,30 @@ function render(time) {
       if (s > 0.6) put(i, s > 0.9 ? '*' : '+', STAR[1], s);
     }
   }
+  trail.apply(glyphs, colors, glow);
   paint();
 }
+
+// ---------- the scramble trail (see ../shared/scramble-trail.js) ----------
+// Your cursor stirs the sky like another gust of wind: characters spin into
+// brush strokes and glitch symbols, light up, then heal back into the painting.
+const tintCache = new Map();
+function brighten(hex, amount) {
+  const step = Math.min(4, Math.round(amount * 4));
+  const key = hex + step;
+  let out = tintCache.get(key);
+  if (!out) {
+    const n = parseInt(hex.slice(1), 16), k = step * 0.18;
+    const ch = (v, to) => Math.round(v + (to - v) * k).toString(16).padStart(2, '0');
+    out = '#' + ch(n >> 16, 0xe6) + ch((n >> 8) & 255, 0xf3) + ch(n & 255, 0xff);
+    tintCache.set(key, out);
+  }
+  return out;
+}
+const trail = ScrambleTrail.attach(canvas, {
+  cols: COLS, rows: ROWS, radius: 3.5, heal: 1.8, swirl: true,
+  chars: '#%&01*+@~', tint: brighten,
+});
 
 // ---------- playback ----------
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

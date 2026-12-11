@@ -8,6 +8,8 @@
  * Build-up: foliage wash -> pond -> the bridge is laid plank by plank -> lilies open.
  * Then the leaves sway, dappled light drifts across the pond and the lilies bob.
  * Tap or drag across the water to send ripples out; the lilies ride them.
+ * Three frogs hop between pads and flick their tongues at flies. Tap a frog and it
+ * hops away; tap the water and a fly lands there, and the nearest frog comes for it.
  */
 
 const canvas = document.getElementById('art');
@@ -90,9 +92,11 @@ const rings = [];
 function addRing(e) {
   const r = canvas.getBoundingClientRect();
   const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+  if (e.type === 'pointerdown' && tapFrog(u, v)) return;   // tapping a frog sends it hopping
   if (v < WL - 0.04) return;
   rings.push({ t: T, u, v });
   if (rings.length > 9) rings.shift();
+  if (e.type === 'pointerdown') spawnFly(u, v);              // ...and a fly lands where you tapped
 }
 let lastDrag = 0;
 canvas.addEventListener('pointerdown', addRing);
@@ -113,6 +117,147 @@ let T = 0;
 const STAGE = { leaves: 0, pond: 2.2, bridge: 4.4, lilies: 7.5 };
 const FINISHED = 12;
 const LEAF_MARKS = ['%', '&', '*', '"', '#', '+', ':', '%'];
+
+
+// ---------- frogs and flies ----------
+const frogs = [], flies = [];
+const ELIG = LILIES.filter((L) => L.ru > 0.03);          // pads big enough to sit on
+const FROG = { s: 0.034, hop: 0.75, tongue: 0.5, reach: 0.13 };
+const dist = (au, av, bu, bv) => Math.hypot((au - bu) * ASPECT, av - bv);
+const padPos = (L) => ({
+  u: L.u + 0.004 * Math.sin(T * 0.6 + L.seed * 2),
+  v: L.v + 0.004 * Math.sin(T * 1.3 + L.seed) - ringAt(L.u, L.v) * 0.012 - L.ru * 0.12,
+});
+const flyPos = (f) => ({
+  u: f.u + 0.012 * Math.sin(T * 4 + f.seed * 9) + 0.01 * Math.sin(T * 2.3 + f.seed * 4),
+  v: f.v + 0.008 * Math.cos(T * 5 + f.seed * 5) + 0.006 * Math.sin(T * 1.7 + f.seed),
+});
+const busy = (L) => frogs.some((f) => f.pad === L || f.target === L);
+function freePadsNear(u, v, maxD, except) {
+  return ELIG.filter((L) => L !== except && !busy(L) && dist(L.u, L.v, u, v) < maxD);
+}
+function spawnFly(u, v) {
+  if (T < 10) return;
+  flies.push({ u, v: Math.max(0.58, v), seed: Math.random() * 10, claim: -1 });
+  if (flies.length > 8) flies.shift();
+}
+function startHop(f, L) {
+  const from = padPos(f.pad);
+  f.from = from; f.target = L; f.state = 'hop'; f.t0 = T;
+  f.dir = Math.sign(L.u - from.u) || f.dir;
+}
+function tapFrog(u, v) {                                  // returns true if a frog was hit
+  for (const f of frogs) {
+    const p = f.state === 'hop' ? f.cur : padPos(f.pad);
+    if (!p || dist(u, v, p.u, p.v) > 0.055) continue;
+    if (f.state === 'sit') {
+      const opts = freePadsNear(p.u, p.v, 0.4, f.pad);
+      if (opts.length) startHop(f, opts[Math.floor(Math.random() * opts.length)]);
+    }
+    return true;
+  }
+  return false;
+}
+let nextFly = 0;
+function updateFrogs() {
+  if (T < 10) return;
+  if (!frogs.length) {                                   // three frogs, one per third of the pond
+    [0.28, 0.55, 0.8].forEach((x, k) => {
+      const L = ELIG.filter((p) => !busy(p)).sort((a, b) => Math.abs(a.u - x) - Math.abs(b.u - x))[0];
+      if (L) frogs.push({ pad: L, state: 'sit', t0: 0, next: T + 1 + k * 1.3, dir: k % 2 ? -1 : 1, from: null, target: null, fly: null, cur: null });
+    });
+  }
+  if (flies.length < 4 && T > nextFly) {                 // a fly turns up over some pad now and then
+    const L = ELIG[Math.floor(Math.random() * ELIG.length)];
+    if (L) spawnFly(L.u + (Math.random() - 0.5) * 0.16, L.v - 0.03 - Math.random() * 0.04);
+    nextFly = T + 2 + Math.random() * 3;
+  }
+  frogs.forEach((f, k) => {
+    if (f.state === 'sit' && T >= f.next) {
+      const me = padPos(f.pad);
+      const mine = flies.filter((fl) => fl.claim < 0 || fl.claim === k)
+        .sort((a, b) => dist(a.u, a.v, me.u, me.v) - dist(b.u, b.v, me.u, me.v))[0];
+      const d = mine ? dist(mine.u, mine.v, me.u, me.v) : 9;
+      if (mine && d < FROG.reach) {                       // close enough: flick the tongue
+        mine.claim = k; f.fly = mine; f.state = 'tongue'; f.t0 = T;
+        f.dir = Math.sign(mine.u - me.u) || f.dir;
+      } else if (mine && d < 0.6) {                      // hop to the pad nearest the fly
+        const opts = freePadsNear(mine.u, mine.v, 0.3, f.pad).sort((a, b) => dist(a.u, a.v, mine.u, mine.v) - dist(b.u, b.v, mine.u, mine.v));
+        mine.claim = k;
+        if (opts.length && dist(opts[0].u, opts[0].v, mine.u, mine.v) < d) startHop(f, opts[0]);
+        else { mine.claim = -1; f.next = T + 1.5; }
+      } else {                                            // nothing to eat: wander to a neighbouring pad
+        const opts = freePadsNear(me.u, me.v, 0.3, f.pad);
+        if (opts.length) startHop(f, opts[Math.floor(Math.random() * opts.length)]); else f.next = T + 1;
+      }
+    }
+    if (f.state === 'hop') {
+      const q = (T - f.t0) / FROG.hop, to = padPos(f.target);
+      if (q >= 1) {
+        f.pad = f.target; f.target = null; f.state = 'sit'; f.next = T + 0.5 + Math.random() * 2.5; f.cur = null;
+        rings.push({ t: T, u: to.u, v: to.v + 0.02 }); if (rings.length > 9) rings.shift();
+      } else {
+        const e = ease(q);
+        f.cur = { u: f.from.u + (to.u - f.from.u) * e, v: f.from.v + (to.v - f.from.v) * e - 0.075 * Math.sin(Math.PI * q), air: Math.sin(Math.PI * q) };
+      }
+    }
+    if (f.state === 'tongue') {
+      const q = (T - f.t0) / FROG.tongue;
+      if (q > 0.45 && f.fly) { const at = flies.indexOf(f.fly); if (at >= 0) flies.splice(at, 1); f.fly = null; f.ate = (f.ate || 0) + 1; }
+      if (q >= 1) { f.state = 'sit'; f.next = T + 1.5 + Math.random() * 2.5; }
+    }
+  });
+}
+
+// draw an ellipse of cells; fn(cellIndex, e, du, dv) decides what each cell looks like
+function blob(cu, cv, ru, rv, fn) {
+  for (let y = Math.floor((cv - rv) * ROWS) - 1; y <= Math.ceil((cv + rv) * ROWS) + 1; y++) {
+    for (let x = Math.floor((cu - ru) * COLS) - 1; x <= Math.ceil((cu + ru) * COLS) + 1; x++) {
+      if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue;
+      const i = y * COLS + x, du = (U[i] - cu) / ru, dv = (V[i] - cv) / rv, e = Math.hypot(du, dv);
+      if (e <= 1) fn(i, e, du, dv);
+    }
+  }
+}
+const put = (i, c, g, l = 0) => { colors[i] = c; forced[i] = g; glow[i] = l; };
+const FROG_GREEN = hex('#8ee040'), FROG_LIGHT = hex('#d4f26a'), FROG_DARK = hex('#2a6a22'), FROG_RIM = hex('#10301a'), FROG_EYE = hex('#f6e86a'), TONGUE = hex('#ee7a92'), FLY = hex('#f4f0d0');
+
+function drawFrog(fu, fv, dir, air, blink) {
+  const s = FROG.s;
+  blob(fu + dir * s * 0.2, fv + s * 0.05, s * (1.5 + 0.3 * air), s * (1.0 - 0.2 * air), (i) => put(i, FROG_RIM, '#'));   // dark shadow so the frog stands out from the pad
+  blob(fu - dir * s * 0.55, fv + s * 0.2 * (1 - air), s * (0.5 + 0.35 * air), s * 0.34, (i) => put(i, FROG_DARK, '='));      // folded hind leg
+  blob(fu, fv, s * (1 + 0.3 * air), s * (0.7 - 0.25 * air), (i, e, du, dv) =>
+    put(i, NZ[i] < 0.18 ? FROG_DARK : mix(FROG_GREEN, FROG_LIGHT, clamp(0.35 - dv * 0.5)), NZ[i] < 0.18 ? '%' : '0'));    // body
+  blob(fu + dir * s * 0.75, fv - s * 0.1, s * 0.5, s * 0.45, (i, e, du, dv) => put(i, mix(FROG_GREEN, FROG_LIGHT, 0.3 - dv * 0.3), '0'));  // head
+  if (air > 0.1) for (let k = 1; k <= 3; k++) { const i = cellAt(fu - dir * (s * 1.1 + k * 0.011), fv + 0.004 * k); if (i >= 0) put(i, FROG_DARK, '='); }   // legs trailing
+  for (const o of [0.5, 0.88]) {                                                                                             // bulging eyes
+    const i = cellAt(fu + dir * s * o, fv - s * 0.58);
+    if (i >= 0) put(i, blink ? FROG_DARK : FROG_EYE, blink ? '-' : '@', blink ? 0 : 0.45);
+  }
+}
+
+function drawFrogsAndFlies() {
+  // flies first, so frogs and tongues are drawn over them
+  flies.forEach((f) => {
+    const p = flyPos(f), i = cellAt(p.u, p.v);
+    if (i >= 0) put(i, FLY, Math.sin(T * 40 + f.seed * 7) > 0 ? ':' : '.', 0.5);
+  });
+  frogs.forEach((f, k) => {
+    const blink = Math.sin(T * 0.9 + k * 2.1) > 0.985;
+    if (f.state === 'hop' && f.cur) { drawFrog(f.cur.u, f.cur.v, f.dir, f.cur.air, false); return; }
+    const p = padPos(f.pad);
+    drawFrog(p.u, p.v, f.dir, 0, blink);
+    if (f.state === 'tongue') {
+      const q = (T - f.t0) / FROG.tongue, ext = q < 0.45 ? ease(q / 0.45) : 1 - ease((q - 0.45) / 0.55);
+      const from = { u: p.u + f.dir * FROG.s * 1.15, v: p.v - FROG.s * 0.1 };
+      const target = f.fly ? flyPos(f.fly) : { u: from.u + f.dir * 0.08, v: from.v - 0.04 };
+      for (let n = 0; n <= 14; n++) {
+        const a = n / 14 * ext, i = cellAt(from.u + (target.u - from.u) * a, from.v + (target.v - from.v) * a);
+        if (i >= 0) put(i, TONGUE, n === 14 || (n > 0 && a >= ext * 0.97) ? '@' : '-', 0.3);
+      }
+    }
+  });
+}
 
 function compose() {
   const t = T;
@@ -203,6 +348,8 @@ function compose() {
       }
     }
   });
+  updateFrogs();
+  drawFrogsAndFlies();
 }
 
 // ---------- painting the grid onto the canvas ----------

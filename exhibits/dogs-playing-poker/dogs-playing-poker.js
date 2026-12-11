@@ -53,21 +53,21 @@ const C = {
   shade: hex('#2e7d40'), shadeGlow: hex('#f2d27a'), cord: hex('#1a1209'),
   cigar: hex('#6b4423'), ember: hex('#ff7a2a'), smoke: hex('#b9b0a2'),
   eyeWhite: hex('#efe3c4'), eye: hex('#2a1608'), nose: hex('#17100a'), visor: hex('#3f9a52'),
-  chair: hex('#4a2a16'),
+  chair: hex('#6a3420'), chairRim: hex('#8f5a2c'),
 };
 
 // ---------- the cast ----------
 // x, y: head center (fractions); s: head size in px; fur/fur2: main and white coat;
 // mask: muzzle color; ears: 'flop' | 'point' | 'rose'; snout: 'long' | 'short' | 'flat'
 const DOGS = [
-  { name: 'collie', x: 0.205, y: 0.33, s: 44, fur: '#b8803c', fur2: '#f1e6ca', mask: null, ears: 'point', snout: 'long', blaze: true, chest: true },
-  { name: 'dane', x: 0.35, y: 0.29, s: 48, fur: '#c99f62', fur2: null, mask: '#5a3c26', ears: 'point', snout: 'short', tall: true },
-  { name: 'stbernard', x: 0.5, y: 0.31, s: 54, fur: '#94501f', fur2: '#f2e8d4', mask: null, ears: 'flop', snout: 'short', blaze: true, chest: true, patches: '#3a1e0c', visor: true, dealer: true },
-  { name: 'pointer', x: 0.65, y: 0.29, s: 46, fur: '#efe6d2', fur2: null, mask: null, ears: 'flop', snout: 'long', spot: '#6a3f1e' },
-  { name: 'mastiff', x: 0.795, y: 0.34, s: 48, fur: '#ae7a40', fur2: null, mask: '#4a3020', ears: 'rose', snout: 'short', cigar: 1 },
+  { name: 'collie', x: 0.165, y: 0.40, s: 44, end: -1, fur: '#b8803c', fur2: '#f1e6ca', mask: null, ears: 'point', snout: 'long', blaze: true, chest: true },
+  { name: 'dane', x: 0.355, y: 0.27, s: 46, fur: '#c99f62', fur2: null, mask: '#5a3c26', ears: 'point', snout: 'short', tall: true },
+  { name: 'stbernard', x: 0.5, y: 0.28, s: 50, fur: '#94501f', fur2: '#f2e8d4', mask: null, ears: 'flop', snout: 'short', blaze: true, chest: true, patches: '#3a1e0c', visor: true, dealer: true },
+  { name: 'pointer', x: 0.645, y: 0.27, s: 44, fur: '#efe6d2', fur2: null, mask: null, ears: 'flop', snout: 'long', spot: '#6a3f1e' },
+  { name: 'mastiff', x: 0.835, y: 0.40, s: 46, end: 1, fur: '#ae7a40', fur2: null, mask: '#4a3020', ears: 'rose', snout: 'short', cigar: 1 },
   // the two bulldogs in front: the cheat and his partner
-  { name: 'bulldogL', x: 0.125, y: 0.67, s: 58, fur: '#ece0c8', fur2: null, mask: null, ears: 'rose', snout: 'flat', spot: '#7a5532', front: true, cigar: 1 },
-  { name: 'bulldogR', x: 0.875, y: 0.67, s: 56, fur: '#b08050', fur2: '#ece0c8', mask: null, ears: 'rose', snout: 'flat', blaze: true, front: true, cigar: -1 },
+  { name: 'bulldogL', x: 0.40, y: 0.705, s: 54, fur: '#ece0c8', fur2: null, mask: null, ears: 'rose', snout: 'flat', spot: '#7a5532', front: true, cigar: 1 },
+  { name: 'bulldogR', x: 0.60, y: 0.705, s: 54, fur: '#b08050', fur2: '#ece0c8', mask: null, ears: 'rose', snout: 'flat', blaze: true, front: true, cigar: -1 },
 ].map((d) => ({ ...d, cx: d.x * W, cy: d.y * H, furC: hex(d.fur), fur2C: d.fur2 && hex(d.fur2), maskC: d.mask && hex(d.mask), spotC: d.spot && hex(d.spot), patchC: d.patches && hex(d.patches) }));
 
 // the table
@@ -121,11 +121,18 @@ function buildDog(d) {
       const l = (PX[i] - d.cx) / S, m = (PY[i] - d.cy) / S;
       let c = null, g;
       const fur = d.furC, n = rnd(i, 4);
-      // the chair behind him
-      if (Math.abs(l) < 1.55 && m > 0.2 && m < 3.4 && Math.abs(l) > 1.2) c = shade(C.chair, 0.9);
+      // his own high-backed leather chair (lower for the bulldogs, so the table shows)
+      const chairTop = d.front ? 0.9 : -0.85, chairW = 1.38;
+      const inChair = Math.abs(l) < chairW && m < 3.6 && (m > chairTop || oval(l, m, 0, chairTop, chairW, 0.32) > 0.5);
+      if (inChair) {
+        const rim = Math.abs(l) > chairW - 0.18 || (m < chairTop + 0.15 && m > chairTop - 0.32);
+        const tuft = Math.abs(Math.sin(l * 6.5)) < 0.18 && Math.abs(Math.sin(m * 6.5)) < 0.18;
+        c = rim ? C.chairRim : tuft ? shade(C.chair, 0.6) : C.chair;
+        if (rim) g = Math.abs(l) > chairW - 0.18 ? '|' : '=';
+      }
       // body and chest
       if (oval(l, m, 0, 2.0, bully ? 1.4 : 1.15, 1.25) > 0.5) {
-        c = shade(fur, 0.62 + 0.1 * n);
+        c = shade(fur, 0.62 + 0.1 * n); g = undefined;
         if (d.chest && oval(l, m, 0, 1.5, 0.4, 0.5) > 0.5) c = shade(d.fur2C, 0.85);
         if (m < 1.05) c = shade(c, 0.6); // shadow under the chin
         if (d.spotC && oval(l, m, 0.5, 2.1, 0.5, 0.45) > 0.5) c = d.spotC;
@@ -144,7 +151,7 @@ function buildDog(d) {
       // skull
       const skull = oval(l, m, 0, -0.05, bully ? 0.98 : 0.82, bully ? 0.8 : 0.84);
       if (skull > 0.5) {
-        c = shade(fur, 1.02 - 0.12 * m + 0.08 * n);
+        c = shade(fur, 1.02 - 0.12 * m + 0.08 * n); g = undefined;
         if (d.patchC && (oval(l, m, -0.34, -0.12, 0.3, 0.26) > 0.5 || oval(l, m, 0.34, -0.12, 0.3, 0.26) > 0.5)) c = d.patchC;
         if (d.spotC && oval(l, m, 0.36, -0.2, 0.34, 0.3) > 0.5) c = d.spotC;
         if (d.blaze && Math.abs(l) < 0.09 + Math.max(0, m + 0.1) * 0.25 && m > -0.8) c = d.fur2C;
@@ -156,7 +163,7 @@ function buildDog(d) {
         ? Math.max(oval(l, m, 0, 0.42, 0.78, 0.42), oval(l, m, -0.45, 0.66, 0.36, 0.3), oval(l, m, 0.45, 0.66, 0.36, 0.3))
         : oval(l, m, 0, d.snout === 'long' ? 0.5 : 0.42, d.snout === 'long' ? 0.42 : 0.5, d.snout === 'long' ? 0.45 : 0.36);
       if (mz > 0.5) {
-        c = d.maskC || d.fur2C || shade(fur, 1.1);
+        c = d.maskC || d.fur2C || shade(fur, 1.1); g = undefined;
         if (bully) c = shade(d.fur2C || fur, 0.95 + 0.1 * Math.sin(m * 18)); // wrinkles
       }
       // floppy ears hang over the sides of the head
@@ -180,8 +187,8 @@ DOGS.forEach((d) => { d.cells = buildDog(d); });
 
 // where each seat's cards sit on the table (front bulldogs hold theirs at the rim)
 DOGS.forEach((d) => {
-  d.cardX = d.front ? d.cx + (d.cx < W / 2 ? 1.1 : -1.1) * d.s : d.cx;
-  d.cardY = d.front ? d.cy + 0.55 * d.s : tableTop(d.cx) + 22;
+  d.cardX = d.front ? d.cx + (d.cx < W / 2 ? -1.0 : 1.0) * d.s : d.end ? d.cx - d.end * 1.15 * d.s : d.cx;
+  d.cardY = d.front ? d.cy + 0.75 * d.s : tableTop(d.cardX) + (d.end ? 14 : 22);
 });
 const DEALER = DOGS.find((d) => d.dealer);
 const CHIPS = [];
@@ -266,7 +273,7 @@ function compose() {
   DOGS.forEach((d, k) => {
     if (d.front || t < STAGE.dogs + k * 0.4 + 0.6 || tableR < 0.9) return;
     for (const side of [-1, 1]) {
-      const px = d.cx + side * 0.55 * d.s, py = tableTop(px) + 4;
+      const px = d.end ? d.cx - d.end * (0.95 + 0.4 * (side + 1) / 2) * d.s : d.cx + side * 0.55 * d.s, py = tableTop(px) + 4;
       for (let dx = -1; dx <= 1; dx++) put(cellAt(px + dx * CW, py), shade(d.fur2C || d.furC, 0.95), dx ? 'o' : 'O');
     }
   });
@@ -275,28 +282,33 @@ function compose() {
   DOGS.forEach((d, k) => { if (d.front) drawDog(d, k); });
   if (t > STAGE.cheat) {
     const p = ((t - STAGE.cheat) % CHEAT_EVERY) / CHEAT_EVERY; // 0..1 through one pass
-    const L = DOGS[5], R = DOGS[6];
-    const startX = L.cx + 0.9 * L.s, endX = R.cx - 0.9 * R.s, y = 0.875 * H;
-    const slide = ease((p - 0.15) / 0.35), back = ease((p - 0.75) / 0.2);
-    const aceX = startX + (endX - startX) * slide;
-    // left bulldog's hind leg stretches out with the card, then pulls back
-    const reach = (p < 0.75 ? slide : 1 - back) * (endX - startX) * 0.42;
-    for (let px = L.cx + 0.8 * L.s; px < startX + reach; px += CW * 0.8) {
-      put(cellAt(px, y + 4), shade(L.furC, 0.75), px > startX + reach - CW * 1.6 ? 'o' : '=');
-    }
-    // right bulldog's paw reaches for it
-    const grab = ease((p - 0.4) / 0.15) * (p < 0.75 ? 1 : 1 - back);
-    for (let px = R.cx - 0.6 * R.s; px > endX - grab * 50; px -= CW * 0.8) put(cellAt(px, y + 4), shade(R.furC, 0.75));
-    // the ace itself, glinting
-    if (p > 0.1 && p < 0.72) {
+    const L = DOGS.find((d) => d.name === 'bulldogL'), R = DOGS.find((d) => d.name === 'bulldogR');
+    const y = 0.9 * H;
+    const hipL = L.cx + 1.15 * L.s, hipR = R.cx - 1.15 * R.s, meet = (hipL + hipR) / 2;
+    // left paw slides out with the ace and comes back empty; right paw reaches in and takes it home
+    const outL = ease((p - 0.12) / 0.18) * (1 - ease((p - 0.5) / 0.14));
+    const outR = ease((p - 0.32) / 0.12) * (1 - ease((p - 0.52) / 0.16));
+    const pawL = hipL + (meet - CW * 0.6 - hipL) * outL, pawR = hipR + (meet + CW * 0.6 - hipR) * outR;
+    const limb = (from, to, dog) => {
+      const dir = Math.sign(to - from);
+      for (let px = from; dir && (to - px) * dir > CW * 0.5; px += dir * CW) put(cellAt(px, y), shade(dog.furC, 0.8), '=');
+      put(cellAt(to, y), shade(dog.furC, 0.95), 'o');
+    };
+    if (outL > 0.03) limb(hipL, pawL, L);
+    if (outR > 0.03) limb(hipR, pawR, R);
+    // the ace rides on top of whichever paw has it
+    const handed = p > 0.46;
+    const holding = handed ? outR > 0.05 : outL > 0.05;
+    if (holding) {
+      const ax = handed ? pawR : pawL;
       const glint = Math.sin(T * 8) > 0.6 ? 0.9 : 0.4;
-      const i = cellAt(p < 0.5 ? aceX : endX - grab * 30, y - 6);
+      const i = cellAt(ax - CW * 0.5, y - 2 * CH);
       if (i >= 0) {
         put(i, C.card, 'A', glint); put(i + 1, C.card, '*', glint);
         if (i + COLS < N) { put(i + COLS, C.card, '['); put(i + COLS + 1, C.card, ']'); }
       }
     }
-    compose.watching = p > 0.15 && p < 0.7 ? aceX : null; // the Great Dane is watching
+    compose.watching = holding ? (handed ? pawR : pawL) : null; // the Great Dane is watching
   } else compose.watching = null;
 
   // 7) eyes (blinking, glancing at their cards, and one suspicious look)

@@ -69,7 +69,23 @@ window.EXHIBITS = [
     preview: { width: 660, height: 960 },
     credit: { text: 'ASCII animation: original for The ASCII Museum' },
   },
+  {
+    id: 'dogs-playing-poker',
+    title: 'A Friend in Need',
+    original: 'from the \u201cDogs Playing Poker\u201d series',
+    artist: 'Cassius Marcellus Coolidge',
+    year: '1903',
+    medium: 'Oil on canvas',
+    blurb:
+      'One of sixteen paintings Coolidge made for Brown & Bigelow to advertise cigars \u2014 and the most ' +
+      'famous: while everyone above the table keeps a poker face, a bulldog slips an ace to his partner ' +
+      'with his hind paw. Watch under the table. The Great Dane is.',
+    src: 'exhibits/dogs-playing-poker/',
+    previewSrc: 'exhibits/dogs-playing-poker/?frame',
+    preview: { width: 980, height: 700 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.
-window.EMPTY_FRAMES = 1;
+window.EMPTY_FRAMES = 0;

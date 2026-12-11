@@ -120,6 +120,24 @@ window.EXHIBITS = [
     preview: { width: 945, height: 720 },
     credit: { text: 'ASCII animation: original for The ASCII Museum' },
   },
+  {
+    id: 'japanese-bridge',
+    title: 'Water Lilies and Japanese Bridge',
+    original: 'Nymph\u00e9as et pont japonais',
+    artist: 'Claude Monet',
+    year: '1899',
+    medium: 'Oil on canvas',
+    home: 'Princeton University Art Museum',
+    blurb:
+      'Monet dug his lily pond at Giverny and built this arched footbridge over it, then painted it ' +
+      'about eighteen times. In this first version the bridge is a green arc under a wall of leaves, ' +
+      'with no sky or horizon at all. Here the leaves sway and dappled light drifts over the pond. ' +
+      'Tap or drag across the water to send ripples through the lilies.',
+    src: 'exhibits/japanese-bridge/',
+    previewSrc: 'exhibits/japanese-bridge/?frame',
+    preview: { width: 912, height: 960 },
+    credit: { text: 'ASCII animation: original for The ASCII Museum' },
+  },
 ];
 
 // Empty frames that hang after the collection, waiting for future works.

@@ -7,7 +7,7 @@
  *
  * Build-up: foliage wash -> pond -> the bridge is laid plank by plank -> lilies open.
  * Then the leaves sway, dappled light drifts across the pond and the lilies bob.
- * Tap or drag across the water to send ripples out; the lilies ride them.
+ * Ripples spread from every frog landing, and the lilies ride them.
  * Three frogs hop between pads and flick their tongues at flies. Tap a frog and it
  * hops away; tap the water and a fly lands there, and the nearest frog comes for it.
  */
@@ -87,20 +87,16 @@ for (let k = 0; k < 34; k++) {
   });
 }
 
-// ---------- ripples (tap or drag across the water) ----------
+// ---------- ripples (made only by the frogs landing) ----------
 const rings = [];
-function addRing(e) {
+function addRing(e) {   // handles taps: a frog hops, or a fly lands
   const r = canvas.getBoundingClientRect();
   const u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
   if (e.type === 'pointerdown' && tapFrog(u, v)) return;   // tapping a frog sends it hopping
   if (v < WL - 0.04) return;
-  rings.push({ t: T, u, v });
-  if (rings.length > 9) rings.shift();
-  if (e.type === 'pointerdown') spawnFly(u, v);              // ...and a fly lands where you tapped
+  spawnFly(u, v);                                            // a fly lands where you tapped (no ripple from the mouse)
 }
-let lastDrag = 0;
 canvas.addEventListener('pointerdown', addRing);
-canvas.addEventListener('pointermove', (e) => { if (T - lastDrag > 0.4 && (e.buttons || e.pointerType === 'mouse')) { lastDrag = T; addRing(e); } });
 function ringAt(u, v) {            // how strongly ripples are passing this spot (0..1)
   let k = 0;
   for (const g of rings) {

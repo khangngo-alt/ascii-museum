@@ -132,7 +132,7 @@ window.EXHIBITS = [
       'Monet dug his lily pond at Giverny and built this arched footbridge over it, then painted it ' +
       'about eighteen times. In this first version the bridge is a green arc under a wall of leaves, ' +
       'with no sky or horizon at all. Here the leaves sway and dappled light drifts over the pond. ' +
-      'Tap or drag across the water to send ripples through the lilies.',
+      'Three frogs hop between the pads, sending ripples through the lilies, and eat the flies. Tap a frog to make it hop, or tap the water to drop in a fly.',
     src: 'exhibits/japanese-bridge/',
     previewSrc: 'exhibits/japanese-bridge/?frame',
     preview: { width: 912, height: 960 },
